@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GeoScene ArcGIS 地图作业</title>
+  <!-- ArcGIS Maps SDK for JavaScript 5.0 官方样式 -->
+  <link rel="stylesheet" href="https://js.arcgis.com/5.0/@arcgis/core/assets/esri/themes/light/main.css">
+  <style>
+    *{margin: 0;padding: 0;box-sizing: border-box;}
+    html,body{height: 100%;width: 100%;font-family: "微软雅黑",sans-serif;}
+
+    /* 1. 页眉区域 */
+    header{
+      height: 65px;
+      background: linear-gradient(90deg,#165DFF,#093896);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: bold;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+
+    /* 主体容器 */
+    .main-box{
+      display: flex;
+      height: calc(100% - 65px);
+    }
+
+    /* 2. 地图显示区域 */
+    #viewDiv{
+      flex: 1;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* 3. 底图库+图层控制面板区域 */
+    #rightPanel{
+      width: 300px;
+      background-color: #f5f7fa;
+      padding: 15px;
+      border-left: 1px solid #ccc;
+      overflow-y: auto;
+    }
+    .panel-title{
+      font-size: 16px;
+      font-weight: bold;
+      color: #165DFF;
+      margin: 15px 0 8px;
+      padding-bottom: 5px;
+      border-bottom: 1px solid #165DFF;
+    }
+  </style>
+</head>
+<body>
+<!-- 区域1：页眉 -->
+<header>🗺️ 自采集数据GeoScene地图应用</header>
+
+<div class="main-box">
+  <!-- 区域2：地图主显示区域 -->
+  <div id="viewDiv"></div>
+
+  <!-- 区域3：底图库区域 -->
+  <div id="rightPanel">
+    <div class="panel-title">底图切换库</div>
+    <div id="basemapGallery"></div>
+
+    <div class="panel-title">图层控制面板</div>
+    <div id="layerList"></div>
+  </div>
+</div>
+
+<!-- ArcGIS Maps SDK 5.0 核心代码 -->
+<script type="module">
+  import Map from "https://js.arcgis.com/5.0/@arcgis/core/Map.js";
+  import MapView from "https://js.arcgis.com/5.0/@arcgis/core/views/MapView.js";
+  import BasemapGallery from "https://js.arcgis.com/5.0/@arcgis/core/widgets/BasemapGallery.js";
+  import LayerList from "https://js.arcgis.com/5.0/@arcgis/core/widgets/LayerList.js";
+  import ScaleBar from "https://js.arcgis.com/5.0/@arcgis/core/widgets/ScaleBar.js";
+  import Legend from "https://js.arcgis.com/5.0/@arcgis/core/widgets/Legend.js";
+  import Search from "https://js.arcgis.com/5.0/@arcgis/core/widgets/Search.js";
+  import FeatureLayer from "https://js.arcgis.com/5.0/@arcgis/core/layers/FeatureLayer.js";
+
+  // 初始化地图
+  const map = new Map({
+    basemap: "arcgis-topographic"
+  });
+
+  // 已替换为你的 GeoScene 自采集图层 us123
+  const geoSceneLayer = new FeatureLayer({
+    url: "https://www.geosceneonline.cn/server/rest/services/Hosted/us123/FeatureServer/0",
+    title: "自采集数据-us123"
+  });
+  map.add(geoSceneLayer);
+
+  // 初始化地图视图
+  const view = new MapView({
+    container: "viewDiv",
+    map: map,
+    center: [-98.5855, 39.8333], // 美国中心坐标
+    zoom: 4
+  });
+
+  // 加载所有要求的微件
+  view.when(()=>{
+    new BasemapGallery({view:view,container:"basemapGallery"});
+    new LayerList({view:view,container:"layerList"});
+    view.ui.add(new ScaleBar({view:view,unit:"metric"}),"bottom-left");
+    view.ui.add(new Search({view:view}),"top-left");
+    view.ui.add(new Legend({view:view}),"bottom-right");
+  });
+</script>
+</body>
+</html>
